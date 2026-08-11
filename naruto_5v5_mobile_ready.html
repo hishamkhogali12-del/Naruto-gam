@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Naruto 5 vs 5</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(145deg,#090909,#1c1c1c);color:#fff;font-family:Arial,sans-serif;text-align:center;min-height:100vh;padding:18px}
+h1{font-size:30px;margin:8px 0}.sub{color:#bbb;margin-bottom:18px}
+#turn{font-size:20px;color:#ffc107;font-weight:bold;margin:15px}
+button{border:0;border-radius:14px;padding:16px 25px;font-size:21px;font-weight:bold;cursor:pointer}
+#pick{background:#ff9800;color:#111;box-shadow:0 5px 0 #a85e00}
+#pick:active{transform:translateY(3px);box-shadow:0 2px 0 #a85e00}
+#pick:disabled{opacity:.45;cursor:not-allowed}
+#new{background:#444;color:#fff;margin-right:8px}
+.board{display:flex;gap:15px;justify-content:center;align-items:stretch;flex-wrap:wrap;margin-top:22px}
+.team{width:min(440px,95vw);background:#202020;border:1px solid #333;border-radius:18px;padding:15px}
+.team h2{margin:5px 0 15px;font-size:24px}
+.slot{background:#303030;border-radius:12px;padding:14px;margin:9px 0;font-size:20px;min-height:50px}
+.empty{color:#777}
+#result{margin-top:18px;font-size:22px;font-weight:bold;color:#7cff8a}
+</style>
+</head>
+<body>
+<h1>🍥 ناروتو شيبودن — 5 ضد 5</h1>
+<div class="sub">إنت ضد الكمبيوتر • 10 شخصيات عشوائية • بدون فلوس</div>
+<div id="turn">جاري تجهيز اللعبة...</div>
+<button id="pick">🎲 اختار شخصية</button>
+<button id="new">🔄 لعبة جديدة</button>
+<div class="board">
+<div class="team"><h2>👤 فريقك</h2><div id="me"></div></div>
+<div class="team"><h2>🤖 فريق الكمبيوتر</h2><div id="cpu"></div></div>
+</div>
+<div id="result"></div>
+
+<script>
+const pool = ['Naruto Uzumaki', 'Sasuke Uchiha', 'Sakura Haruno', 'Kakashi Hatake', 'Itachi Uchiha', 'Madara Uchiha', 'Obito Uchiha', 'Minato Namikaze', 'Hashirama Senju', 'Tobirama Senju', 'Jiraiya', 'Tsunade', 'Orochimaru', 'Pain', 'Konan', 'Killer B', 'Gaara', 'Rock Lee', 'Neji Hyuga', 'Shikamaru Nara', 'Might Guy', 'Deidara', 'Sasori', 'Kisame Hoshigaki', 'Hidan', 'Kakuzu', 'Zabuza Momochi', 'Kabuto Yakushi', 'Danzo Shimura', 'Hiruzen Sarutobi', 'Onoki', 'Mei Terumi', 'A', 'Darui', 'Hanzo', 'Mifune', 'Chiyo', 'Kankuro', 'Temari', 'Suigetsu Hozuki'];
+let deck=[], me=[], cpu=[], turn=0;
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    let j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+}
+function start(){
+  deck=[...pool]; shuffle(deck); me=[]; cpu=[]; turn=0;
+  document.getElementById("pick").disabled=false;
+  document.getElementById("result").textContent="";
+  render();
+  status();
+}
+function status(){
+  if(turn>=10){
+    document.getElementById("turn").textContent="🔥 اكتمل الفريقان!";
+  } else if(turn%2===0){
+    document.getElementById("turn").textContent="🎯 دورك — اضغط اختار شخصية";
+  } else {
+    document.getElementById("turn").textContent="🤖 دور الكمبيوتر — اضغط اختار شخصية";
+  }
+}
+function pick(){
+  if(turn>=10) return;
+  const name=deck.pop();
+  if(turn%2===0) me.push(name); else cpu.push(name);
+  turn++;
+  render(); status();
+  if(turn===10){
+    document.getElementById("pick").disabled=true;
+    document.getElementById("result").textContent="🏆 انتهت القرعة! هسي قارن فريقك بفريق الكمبيوتر.";
+  }
+}
+function render(){
+  document.getElementById("me").innerHTML="";
+  document.getElementById("cpu").innerHTML="";
+  for(let i=0;i<5;i++){
+    document.getElementById("me").innerHTML +=
+      '<div class="slot">'+(me[i] || '<span class="empty">🎁 شخصية مخفية</span>')+'</div>';
+    document.getElementById("cpu").innerHTML +=
+      '<div class="slot">'+(cpu[i] || '<span class="empty">🎁 شخصية مخفية</span>')+'</div>';
+  }
+}
+document.getElementById("pick").addEventListener("click",pick);
+document.getElementById("new").addEventListener("click",start);
+start();
+</script>
+</body>
+</html>
